@@ -1,10 +1,10 @@
-export interface MapboxMap {}
+export type MapboxMap = object;
 
 export interface MapboxMapOptions {
     container: string | HTMLElement;
     style: string;
     zoom: number;
-    center: [lng: number, lat: number]
+    center: [lng: number, lat: number];
 }
 
 export interface MapboxGlMarker {
@@ -16,7 +16,7 @@ export interface MapboxGlMarker {
 }
 
 interface MapConstructor {
-    new (opts: MapboxMapOptions): MapboxMap
+    new (opts: MapboxMapOptions): MapboxMap;
 }
 
 interface MarkerConstructor {
@@ -26,5 +26,5 @@ interface MarkerConstructor {
 export interface MapboxGl {
     accessToken: string;
     Map: MapConstructor;
-    Marker: MarkerConstructor
+    Marker: MarkerConstructor;
 }

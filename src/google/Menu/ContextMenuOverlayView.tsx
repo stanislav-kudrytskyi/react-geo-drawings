@@ -1,17 +1,20 @@
-import './context-menu.css';
+import type { ReactElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import injectContextMenuStyles from './contextMenuStyles';
 
 const POSITION = 'position';
 
 export interface ContextMenu {
     open(
         position: google.maps.LatLng,
-        items: JSX.Element
+        items: ReactElement
     ): void;
     close(): void;
 }
 
 export const contextMenuOverlayFactory = (map: google.maps.Map): ContextMenu => {
+    injectContextMenuStyles();
+
     class ContextMenuOverlayView extends google.maps.OverlayView implements ContextMenu {
         private readonly menuContainer: HTMLDivElement;
 
@@ -30,7 +33,6 @@ export const contextMenuOverlayFactory = (map: google.maps.Map): ContextMenu => 
         }
 
         onAdd = (): void => {
-            const menu = this;
             const currentMap = this.getMap() as google.maps.Map;
 
             this.getPanes()!.floatPane.appendChild(this.menuContainer);
@@ -40,8 +42,8 @@ export const contextMenuOverlayFactory = (map: google.maps.Map): ContextMenu => 
                 currentMap.getDiv(),
                 'mousedown',
                 (e: Event) => {
-                    if (!menu.menuContainer.contains(e.target as Node)) {
-                        menu.close();
+                    if (!this.menuContainer.contains(e.target as Node)) {
+                        this.close();
                     }
                 },
                 true,
@@ -77,7 +79,7 @@ export const contextMenuOverlayFactory = (map: google.maps.Map): ContextMenu => 
 
         open = (
             position: google.maps.LatLng,
-            items: JSX.Element,
+            items: ReactElement,
         ): void => {
             this.set(POSITION, position);
             this.setMap(this.googleMap);

@@ -1,6 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { GeoMap, Point, Polygon } from '..';
-import { DrawingMode } from '../drawings/constants';
+import { useRef, useState } from 'react';
+import { DrawingMode, GeoMap, Point, Polygon } from '..';
 
 const kyiv: Point = { lat: 50.4501, lng: 30.5234 };
 const berlin: Point = { lat: 52.5200, lng: 13.4050 };
@@ -54,8 +53,7 @@ const PolygonExample = () => {
                     <select
                         style={cssInput}
                         onChange={(event) => {
-                            // @ts-ignore
-                            setCenter(citiesMap[event.target.value].center as Point);
+                            setCenter(citiesMap[event.target.value as keyof typeof citiesMap].center);
                         }}
                     >
                         {cities.map((name) => (
@@ -117,8 +115,7 @@ const PolygonExample = () => {
                     <select
                         style={cssInput}
                         onChange={(event) => {
-                            // @ts-ignore
-                            setCoordinates(citiesMap[event.target.value].coords as Point[]);
+                            setCoordinates(citiesMap[event.target.value as keyof typeof citiesMap].coords);
                         }}
                     >
                         {cities.map((name) => (

@@ -1,7 +1,8 @@
+import type { ReactElement } from 'react';
 import {
     createContext, ReactNode, useContext, useMemo, useState,
 } from 'react';
-import { PolygonDisplaySettings } from './Polygon';
+import type { PolygonDisplaySettings } from '../types';
 
 interface DisplaySettings {
     polygon?: PolygonDisplaySettings;
@@ -10,7 +11,7 @@ interface DisplaySettings {
 }
 
 const DisplaySettingsContext = createContext<DisplaySettings>({});
-export const DisplaySettingsProvider = ({ children }: {children?: ReactNode}): JSX.Element => {
+export const DisplaySettingsProvider = ({ children }: {children?: ReactNode}): ReactElement => {
     const [polygonSettings, setPolygonSettings] = useState<PolygonDisplaySettings>({
         borderColor: '#FF0000',
         borderOpacity: 0.8,

@@ -1,22 +1,60 @@
-import React from 'react';
-import { ComponentStory, ComponentMeta } from '@storybook/react';
-import { GeoMap, MapProvider } from '../index';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
+import { useCallback, useRef } from 'react';
+import {
+    GeoMap, MapProvider, Marker, MarkerProps, Point,
+} from '..';
+import { googleProvider } from '../google';
 import MarkerExample from './MarkerExample';
+import { GOOGLE_MAPS_API_KEY } from './apiKeys';
 
-export default {
+const kyiv: Point = { lat: 50.4501, lng: 30.5234 };
+
+const meta = {
     title: 'GeoDrawing/Marker',
-    component: GeoMap,
+    component: Marker,
     parameters: {
-        // More on Story layout: https://storybook.js.org/docs/react/configure/story-layout
         layout: 'fullscreen',
     },
-} as ComponentMeta<any>;
+} satisfies Meta<typeof Marker>;
 
-const Template: ComponentStory<any> = () => (
-    <MapProvider provider="google" apiKey="">
-        <MarkerExample />
-    </MapProvider>
-);
+export default meta;
 
-export const MarkerDemo = Template.bind({});
-MarkerDemo.args = {};
+type Story = StoryObj<typeof meta>;
+
+export const GoogleMarker: Story = {
+    name: 'google marker',
+    args: {
+        draggable: true,
+        coordinates: kyiv,
+    },
+    // Storybook's useArgs must be called directly in the render function, not in a nested component.
+    render: function Render(args) {
+        const ref = useRef<HTMLDivElement>(null);
+        const [, updateArgs] = useArgs<MarkerProps>();
+
+        const onCoordinatesChange = useCallback((point: Point) => {
+            updateArgs({ coordinates: point });
+        }, [updateArgs]);
+
+        return (
+            <MapProvider provider={googleProvider} apiKey={GOOGLE_MAPS_API_KEY}>
+                <div style={{ height: '600px' }} ref={ref} id="map" />
+                <GeoMap containerRef={ref} center={kyiv}>
+                    <Marker {...args} onChange={onCoordinatesChange} />
+                </GeoMap>
+            </MapProvider>
+        );
+    },
+};
+
+export const MarkerDemo: Story = {
+    args: {
+        coordinates: kyiv,
+    },
+    render: () => (
+        <MapProvider provider={googleProvider} apiKey={GOOGLE_MAPS_API_KEY}>
+            <MarkerExample />
+        </MapProvider>
+    ),
+};

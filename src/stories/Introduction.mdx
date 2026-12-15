@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# react-geo-drawings
+
+A unified React interface over geo map providers.
+
+```tsx
+import { GeoMap, MapProvider, Marker } from 'react-geo-drawings';
+import { googleProvider } from 'react-geo-drawings/google';
+
+const App = () => {
+    const ref = useRef<HTMLDivElement>(null);
+    return (
+        <MapProvider provider={googleProvider} apiKey="...">
+            <div ref={ref} style={{ height: 600 }} />
+            <GeoMap containerRef={ref} center={{ lat: 50.45, lng: 30.52 }}>
+                <Marker coordinates={{ lat: 50.45, lng: 30.52 }} draggable />
+            </GeoMap>
+        </MapProvider>
+    );
+};
+```
+
+Providers are separate entry points, so only the SDK you import ends up in your bundle:
+
+- `react-geo-drawings/google`
+- `react-geo-drawings/mapbox` (requires `mapbox-gl` to be installed)
+
+To run these stories with real keys, put them in `.env.local`:
+
+```
+STORYBOOK_GOOGLE_MAPS_API_KEY=...
+STORYBOOK_MAPBOX_ACCESS_TOKEN=...
+```

@@ -1,25 +1,17 @@
-import React, { useCallback, useMemo } from 'react';
-import { v4 as uuidv4 } from 'uuid';
-import { GOOGLE, useProvider } from './MapProvider';
-import GooglePolygon from '../google/Map/GooglePolygon';
+import { ReactElement, useCallback, useMemo } from 'react';
+import { useProvider } from './MapProvider';
 import { useDispatchPolygonDeleted, useDispatchPolygonUpdated } from './PolygonBoard';
 import { usePolygonDisplaySettings } from './DisplaySettingsProvider';
-import { Point } from '..';
+import uniqueId from './uniqueId';
+import type { Point, PolygonDisplaySettings } from '../types';
 
-export interface PolygonDisplaySettings {
-    fillColor?: string;
-    fillOpacity?: number;
-    borderColor?: string;
-    borderOpacity?: number;
-    borderWidth?: number;
-}
+export type { PolygonDisplaySettings };
 
 export interface PolygonProps {
     coordinates?: Point[];
     editable?: boolean;
     removable?: boolean;
     onChange?: (points: Point[], key?: string) => void;
-    // eslint-disable-next-line react/no-unused-prop-types
     figureId?: string;
     displaySettings?: PolygonDisplaySettings;
     apiObject?: unknown;
@@ -27,11 +19,11 @@ export interface PolygonProps {
 
 const Polygon = ({
     coordinates, editable, removable, onChange, figureId, displaySettings, apiObject,
-}: PolygonProps): JSX.Element|null => {
-    const provider = useProvider();
+}: PolygonProps): ReactElement | null => {
+    const { Polygon: ProviderPolygon } = useProvider();
     const dispatchPolygonUpdate = useDispatchPolygonUpdated();
     const dispatchPolygonDeleted = useDispatchPolygonDeleted();
-    const polygonId = useMemo(() => figureId || uuidv4(), []);
+    const polygonId = useMemo(() => figureId || uniqueId(), []);
     const defaultDisplaySettings = usePolygonDisplaySettings();
 
     const polygonOnChange = useCallback((points: Point[], key?: string) => {
@@ -49,21 +41,21 @@ const Polygon = ({
         dispatchPolygonDeleted({ polygonId, points: [] });
     }, [dispatchPolygonDeleted, polygonId]);
 
-    if (provider === GOOGLE) {
-        return (
-            <GooglePolygon
-                key={polygonId}
-                coordinates={coordinates}
-                editable={editable}
-                onChange={polygonOnChange}
-                onDelete={removable ? polygonOnDelete : undefined}
-                displaySettings={{ ...defaultDisplaySettings, ...displaySettings }}
-                googlePolygon={apiObject as google.maps.Polygon}
-            />
-        );
+    if (!ProviderPolygon) {
+        return null;
     }
 
-    return null;
+    return (
+        <ProviderPolygon
+            key={polygonId}
+            coordinates={coordinates}
+            editable={editable}
+            onChange={polygonOnChange}
+            onDelete={removable ? polygonOnDelete : undefined}
+            displaySettings={{ ...defaultDisplaySettings, ...displaySettings }}
+            apiObject={apiObject}
+        />
+    );
 };
 
 export default Polygon;

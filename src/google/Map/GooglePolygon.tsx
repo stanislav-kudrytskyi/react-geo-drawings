@@ -2,31 +2,20 @@ import {
     useCallback, useEffect, useMemo, useState,
 } from 'react';
 import { useContextMenu, useGoogleMap } from './MapContext';
-import { mvcToLatLong } from '../../utils';
-import { PolygonDisplaySettings } from '../../drawings/Polygon';
-import { Point } from '../..';
+import { mvcToLatLong } from '../utils';
+import type { AdapterPolygonProps } from '../../drawings/adapter';
 import DeleteVertex from '../Menu/DeleteVertex';
 import DeletePolygon from '../Menu/DeletePolygon';
 import { Terms, useGetLocalisedLabel } from '../../drawings/LocalizationProvider';
 
-export interface GooglePolygonProps {
-    coordinates?: Point[];
-    googlePolygon?: google.maps.Polygon;
-    editable?: boolean;
-    onChange?: (points: Point[], key?: string) => void;
-    onDelete?: () => void;
-    // eslint-disable-next-line react/no-unused-prop-types
-    figureKey?: string;
-    displaySettings?: PolygonDisplaySettings,
-}
-
 const GooglePolygon = ({
-    coordinates, editable, onChange, googlePolygon, displaySettings, onDelete,
-}: GooglePolygonProps): null => {
+    coordinates, editable, onChange, apiObject, displaySettings, onDelete,
+}: AdapterPolygonProps): null => {
+    const googlePolygon = apiObject as google.maps.Polygon | undefined;
     const map = useGoogleMap();
     const contextMenu = useContextMenu();
-    const [polygon, setPolygon] = useState<google.maps.Polygon|undefined>(undefined);
-    const [paths, setPaths] = useState<google.maps.MVCArray|undefined>(undefined);
+    const [polygon, setPolygon] = useState<google.maps.Polygon | undefined>(undefined);
+    const [paths, setPaths] = useState<google.maps.MVCArray | undefined>(undefined);
     const getLabel = useGetLocalisedLabel();
     const onPolygonUpdate = useCallback(() => {
         if (!polygon) {
@@ -95,9 +84,9 @@ const GooglePolygon = ({
         if (!polygon) {
             return () => {};
         }
-        let menuLs: google.maps.MapsEventListener|undefined;
+        let menuLs: google.maps.MapsEventListener | undefined;
         if (polygon) {
-            menuLs = google.maps.event.addListener(polygon, 'contextmenu', (e: any) => {
+            menuLs = google.maps.event.addListener(polygon, 'contextmenu', (e: google.maps.PolyMouseEvent) => {
                 // Check if click was on a vertex control point
                 if (e.vertex !== undefined) {
                     contextMenu!.open(

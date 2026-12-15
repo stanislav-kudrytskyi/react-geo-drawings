@@ -2,13 +2,13 @@ import {
     RefObject, useEffect,
 } from 'react';
 import { useGoogleMap } from './MapContext';
-import { Point } from '../../index';
+import type { Point } from '../../types';
 
 const DEFAULT_ZOOM = 5;
 
 export interface MapProps {
     onInit: (map: google.maps.Map) => void;
-    containerRef: RefObject<HTMLDivElement>;
+    containerRef: RefObject<HTMLDivElement | null>;
     center?: Point;
     minZoom?: number;
     zoom?: number;
@@ -32,7 +32,7 @@ const Map = ({
     });
 
     useEffect(() => {
-        let zoomListener: google.maps.MapsEventListener|undefined;
+        let zoomListener: google.maps.MapsEventListener | undefined;
         if (map && onZoomChange) {
             zoomListener = google.maps.event.addListener(map, 'zoom_changed', () => {
                 onZoomChange(map.getZoom());

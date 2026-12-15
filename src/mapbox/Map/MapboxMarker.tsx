@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Point } from '../../index';
+import type { Point } from '../../types';
 import { useMapboxGl, useMapboxMap } from './MapContext';
 import { MapboxGlMarker } from '../types';
 
@@ -11,7 +11,7 @@ interface MapboxMarkerProps {
 
 const MapboxMarker = ({ coordinates, draggable, onChange }: MapboxMarkerProps): null => {
     const mapboxgl = useMapboxGl();
-    const [markerObject, setMarkerObject] = useState<MapboxGlMarker|null>(null);
+    const [markerObject, setMarkerObject] = useState<MapboxGlMarker | null>(null);
     const map = useMapboxMap();
 
     useEffect(() => {

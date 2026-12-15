@@ -1,34 +1,25 @@
-import React, {
-    createContext, ReactNode, useContext, useReducer,
-} from 'react';
+import { createContext, useContext, useReducer } from 'react';
 import { Status, Wrapper } from '@googlemaps/react-wrapper';
-import Map, { MapProps } from './Map';
+import Map from './Map';
 import DrawingManager from './DrawingManager';
 import ControlBoard from './ControlBoard';
 import { ContextMenu, contextMenuOverlayFactory } from '../Menu/ContextMenuOverlayView';
-import { PolygonDisplaySettings } from '../../drawings/Polygon';
-import { DrawingMode } from '../../drawings/constants';
-
-export interface MapProviderProps extends Omit<MapProps, 'onInit'> {
-    children?: ReactNode;
-    googleApiKey?: string;
-    modes?: DrawingMode[],
-    addedPolygonDisplaySettings?: PolygonDisplaySettings;
-}
+import type { AdapterMapProps } from '../../drawings/adapter';
+import type { GoogleDrawingManager } from './drawingLibrary';
 
 interface GoogleMapState {
     map?: google.maps.Map;
-    drawingManager?: google.maps.drawing.DrawingManager;
+    drawingManager?: GoogleDrawingManager;
     contextMenu?: ContextMenu;
 }
 type Action = {
-    type: 'setMap',
-    data: google.maps.Map
+    type: 'setMap';
+    data: google.maps.Map;
 } | {
-    type: 'setDrawingManager',
-    data: google.maps.drawing.DrawingManager
-}
-const GoogleMapContext = createContext<GoogleMapState|undefined>(undefined);
+    type: 'setDrawingManager';
+    data: GoogleDrawingManager;
+};
+const GoogleMapContext = createContext<GoogleMapState | undefined>(undefined);
 
 const mapReducer = (state: GoogleMapState, action: Action): GoogleMapState => {
     const { type, data } = action;
@@ -49,12 +40,12 @@ const mapReducer = (state: GoogleMapState, action: Action): GoogleMapState => {
 const render = (status: Status) => <h1>{status}</h1>;
 
 export const GoogleMapProvider = ({
-    children, googleApiKey, containerRef, center, minZoom, addedPolygonDisplaySettings, zoom, onZoomChange, modes,
-}: MapProviderProps) => {
+    children, apiKey, containerRef, center, minZoom, addedPolygonDisplaySettings, zoom, onZoomChange, modes,
+}: AdapterMapProps) => {
     const [state, dispatch] = useReducer(mapReducer, { map: undefined });
     return (
         <GoogleMapContext.Provider value={state}>
-            <Wrapper apiKey={googleApiKey || ''} render={render} libraries={['drawing']}>
+            <Wrapper apiKey={apiKey} render={render}>
                 <Map
                     containerRef={containerRef}
                     onInit={(map) => dispatch({ type: 'setMap', data: map })}
@@ -74,12 +65,7 @@ export const GoogleMapProvider = ({
     );
 };
 
-GoogleMapProvider.defaultProps = {
-    children: undefined,
-    googleApiKey: '',
-};
-
-export const useContextMenu = (): ContextMenu|undefined => {
+export const useContextMenu = (): ContextMenu | undefined => {
     const context = useContext(GoogleMapContext);
 
     if (context === undefined) {
@@ -89,7 +75,7 @@ export const useContextMenu = (): ContextMenu|undefined => {
     return context.contextMenu;
 };
 
-export const useGoogleMap = (): google.maps.Map|undefined => {
+export const useGoogleMap = (): google.maps.Map | undefined => {
     const context = useContext(GoogleMapContext);
 
     if (context === undefined) {
@@ -99,7 +85,7 @@ export const useGoogleMap = (): google.maps.Map|undefined => {
     return context.map;
 };
 
-export const useDrawingManger = (): google.maps.drawing.DrawingManager|undefined => {
+export const useDrawingManger = (): GoogleDrawingManager | undefined => {
     const context = useContext(GoogleMapContext);
 
     if (context === undefined) {

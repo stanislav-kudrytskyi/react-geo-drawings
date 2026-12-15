@@ -1,38 +1,32 @@
-import { Meta, StoryObj } from '@storybook/react';
-import React, { useRef } from 'react';
-import {
-    GeoMap, MapProvider, Point,
-} from '../index';
-import { GeoMapProps } from '../drawings/GeoMap';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useRef } from 'react';
+import { GeoMap, GeoMapProps, MapProvider, Point } from '..';
+import { googleProvider } from '../google';
+import { GOOGLE_MAPS_API_KEY } from './apiKeys';
 
 const kyiv: Point = { lat: 50.4501, lng: 30.5234 };
 
-const WarmedGeoMap = (args: Pick<GeoMapProps, 'center'|'zoom'|'minZoom'>) => {
+type StoryArgs = Pick<GeoMapProps, 'center' | 'zoom' | 'minZoom'>;
+
+const WarmedGeoMap = (args: StoryArgs) => {
     const ref = useRef<HTMLDivElement>(null);
 
     return (
-        <MapProvider provider="google" apiKey="">
+        <MapProvider provider={googleProvider} apiKey={GOOGLE_MAPS_API_KEY}>
             <div style={{ height: '600px' }} ref={ref} id="map" />
-            {/* eslint-disable-next-line react/jsx-props-no-spreading */}
             <GeoMap {...args} containerRef={ref} />
         </MapProvider>
     );
 };
 
-export default {
+const meta = {
     title: 'GeoDrawing/GeoMap',
-    component: GeoMap,
+    component: WarmedGeoMap,
     args: {
         center: kyiv,
     },
-    render: ({ center, zoom, minZoom }) => (
-        <WarmedGeoMap
-            center={center}
-            zoom={zoom}
-            minZoom={minZoom}
-        />
-    ),
-} as Meta<typeof GeoMap>;
+} satisfies Meta<typeof WarmedGeoMap>;
 
-export const GeoMapStory: StoryObj<typeof GeoMap> = {
-};
+export default meta;
+
+export const GeoMapStory: StoryObj<typeof meta> = {};

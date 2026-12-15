@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useCallback } from 'react';
 import MenuItem from './MenuItem';
 
@@ -9,7 +10,7 @@ interface DeleteVertexProps {
 }
 const DeleteVertex = ({
     path, vertexIndex, close, label,
-}: DeleteVertexProps): JSX.Element => {
+}: DeleteVertexProps): ReactElement => {
     const removeVertex = useCallback(() => {
         if (!path || vertexIndex === undefined) {
             close();
