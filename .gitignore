@@ -24,3 +24,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 /storybook-static
+
+# playground
+/playground/node_modules
+/playground/dist
+/playground/bundle-dist

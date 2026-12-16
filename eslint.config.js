@@ -8,7 +8,7 @@ import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 
 export default defineConfig(
-    { ignores: ['dist', 'storybook-static', 'node_modules', '!.storybook'] },
+    { ignores: ['dist', 'storybook-static', 'node_modules', 'playground', '!.storybook'] },
     js.configs.recommended,
     tseslint.configs.recommended,
     eslintReact.configs['recommended-typescript'],
