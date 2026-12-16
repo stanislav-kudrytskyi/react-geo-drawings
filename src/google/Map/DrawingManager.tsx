@@ -1,19 +1,29 @@
+import type { ReactElement } from 'react';
 import { useEffect, useMemo } from 'react';
 import { useGoogleMap } from './MapContext';
 import { DrawingMode } from '../../drawings/constants';
+import {
+    createDrawingManager, DrawingManagerOptions, GoogleDrawingManager, OverlayType,
+} from './drawingLibrary';
 
 interface DrawingManagerProps {
-    onInit: (drawingManager: google.maps.drawing.DrawingManager) => void;
+    onInit: (drawingManager: GoogleDrawingManager) => void;
     modes?: DrawingMode[];
 }
 
-const DrawingManager = ({ onInit, modes }: DrawingManagerProps): JSX.Element|null => {
+const DrawingManager = ({ onInit, modes }: DrawingManagerProps): ReactElement | null => {
     const map = useGoogleMap();
-    const drawingManager = useMemo(() => new google.maps.drawing.DrawingManager({
-        drawingMode: null,
-    }), []);
+    const drawingManager = useMemo(() => {
+        const manager = createDrawingManager({ drawingMode: null });
+        if (!manager && modes?.some((mode) => mode !== DrawingMode.NONE)) {
+            console.warn('react-geo-drawings: Google Maps DrawingManager is not available in this '
+                + 'Maps JavaScript API version, drawing modes are disabled. '
+                + 'See https://developers.google.com/maps/deprecations');
+        }
+        return manager;
+    }, []);
 
-    const defaultDrawingControlOptions = useMemo<google.maps.drawing.DrawingControlOptions|null>(() => {
+    const defaultDrawingControlOptions = useMemo<DrawingManagerOptions['drawingControlOptions'] | null>(() => {
         if (!map) {
             return null;
         }
@@ -30,14 +40,14 @@ const DrawingManager = ({ onInit, modes }: DrawingManagerProps): JSX.Element|nul
         }
         const modesMap = {
             [DrawingMode.NONE]: null,
-            [DrawingMode.POLYGON]: google.maps.drawing.OverlayType.POLYGON,
+            [DrawingMode.POLYGON]: 'polygon',
         };
 
         const mappedModes = modes
             .filter((mode) => !!mode)
             .map((mode) => modesMap[mode]);
 
-        return mappedModes as google.maps.drawing.OverlayType[];
+        return mappedModes as OverlayType[];
     }, [modes]);
 
     useEffect(() => {

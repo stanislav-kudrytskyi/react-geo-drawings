@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Point } from '../..';
+import type { Point } from '../../types';
 import { useGoogleMap } from './MapContext';
 
 interface GoogleMarkerProps {
@@ -12,7 +12,7 @@ interface GoogleMarkerProps {
 const GoogleMarker = ({
     marker, coordinates, draggable, onChange,
 }: GoogleMarkerProps): null => {
-    const [markerObject, setMarkerObject] = useState<google.maps.Marker|null>(null);
+    const [markerObject, setMarkerObject] = useState<google.maps.Marker | null>(null);
     const map = useGoogleMap();
 
     useEffect(() => {

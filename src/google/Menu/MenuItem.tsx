@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 interface MenuItemProps {
     label: string;
     onClick: () => void;
@@ -6,7 +7,7 @@ interface MenuItemProps {
 const MenuItem = ({
     label,
     onClick,
-}: MenuItemProps): JSX.Element => (
+}: MenuItemProps): ReactElement => (
     <div
         className="delete-menu-item"
         role="presentation"

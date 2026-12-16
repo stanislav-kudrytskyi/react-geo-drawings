@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import React, {
     createContext,
     Dispatch,
@@ -10,8 +11,7 @@ import React, {
     useState,
 } from 'react';
 import { DEFAULT } from './constants';
-import { PolygonDisplaySettings } from './Polygon';
-import { Point } from '..';
+import type { Point, PolygonDisplaySettings } from '../types';
 
 type PolygonPayload = {
     polygonId: string;
@@ -21,26 +21,26 @@ type PolygonPayload = {
         color?: string;
     };
     apiObject?: unknown;
-}
-type PolygonsMap = Map<string, Map<string, PolygonPayload>>
+};
+type PolygonsMap = Map<string, Map<string, PolygonPayload>>;
 type Action = {
-    type: 'polygonUpdate'|'polygonAdded'|'polygonDeleted';
+    type: 'polygonUpdate' | 'polygonAdded' | 'polygonDeleted';
     payload: PolygonPayload;
 } | {
     type: 'setDisplaySettings';
     payload: PolygonDisplaySettings;
-}
+};
 type PolygonsState = {
-    addedPolygons: PolygonPayload[],
-    polygons: PolygonsMap,
-    displaySettings?: PolygonDisplaySettings,
+    addedPolygons: PolygonPayload[];
+    polygons: PolygonsMap;
+    displaySettings?: PolygonDisplaySettings;
 };
 
 interface PolygonContextState extends PolygonsState {
-    dispatch: Dispatch<Action>
+    dispatch: Dispatch<Action>;
 }
 
-const PolygonContext = createContext<PolygonContextState|undefined>(undefined);
+const PolygonContext = createContext<PolygonContextState | undefined>(undefined);
 
 const polygonDefinitionReducer = (
     prevDefinition: PolygonsMap,
@@ -111,7 +111,7 @@ const polygonContextReducer: Reducer<PolygonsState, Action> = (state, { type, pa
             throw new Error(`Unknown dispatch action: ${type}`);
     }
 };
-export const PolygonBoard = ({ children }: {children?: ReactNode}): JSX.Element => {
+export const PolygonBoard = ({ children }: {children?: ReactNode}): ReactElement => {
     const [polygonState, dispatch] = useReducer(polygonContextReducer, {
         polygons: new Map(),
         addedPolygons: [],

@@ -1,31 +1,33 @@
-import React, {
-    createContext, ReactNode, useContext, useState,
+import {
+    createContext, ReactElement, ReactNode, useContext, useState,
 } from 'react';
 import { PolygonBoard } from './PolygonBoard';
 import { DisplaySettingsProvider } from './DisplaySettingsProvider';
+import type { MapAdapter } from './adapter';
 
-export const GOOGLE = 'google';
-export const MAPBOX = 'mapbox';
-type Provider = 'google'|'openstreetmap'|'mapbox';
 export interface MapProviderProps {
-    provider: Provider;
+    provider: MapAdapter;
     apiKey?: string;
     children?: ReactNode;
 }
 
 type MapState = {
-    provider: Provider;
-    apiKey?: string
-}
+    provider: MapAdapter;
+    apiKey?: string;
+};
 
-const MapContext = createContext<MapState|undefined>(undefined);
+const MapContext = createContext<MapState | undefined>(undefined);
 
 export const MapProvider = ({
     provider, apiKey, children,
-}: MapProviderProps): JSX.Element => {
+}: MapProviderProps): ReactElement => {
     const [mapState] = useState<MapState>({ provider, apiKey });
-    if (provider !== GOOGLE && provider !== MAPBOX) {
-        throw new Error(`Unsupported map provider: ${provider}`);
+    if (!provider || typeof provider !== 'object' || !provider.Map) {
+        throw new Error(
+            `Unsupported map provider: ${String(provider)}. Pass a provider adapter, e.g. `
+            + '`import { googleProvider } from \'react-geo-drawings/google\'` '
+            + 'or `import { mapboxProvider } from \'react-geo-drawings/mapbox\'`.',
+        );
     }
     return (
         <MapContext.Provider value={mapState}>
@@ -38,7 +40,7 @@ export const MapProvider = ({
     );
 };
 
-export const useProvider = (): Provider => {
+export const useProvider = (): MapAdapter => {
     const context = useContext(MapContext);
     if (!context?.provider) {
         throw new Error(
@@ -47,6 +49,7 @@ export const useProvider = (): Provider => {
     }
     return context.provider;
 };
+
 export const useApiKey = (): string => {
     const context = useContext(MapContext);
     return context?.apiKey || '';

@@ -1,63 +1,19 @@
-import React, { ReactNode, RefObject } from 'react';
-import {
-    GOOGLE, MAPBOX, useApiKey, useProvider,
-} from './MapProvider';
-import { GoogleMapProvider } from '../google/Map/MapContext';
-import MapboxProvider from '../mapbox/Map/MapContext';
-import { Point } from '../index';
-import { PolygonDisplaySettings } from './Polygon';
-import { DrawingMode } from './constants';
-import { Localization, LocalizationProvider } from './LocalizationProvider';
+import { ReactElement } from 'react';
+import { useApiKey, useProvider } from './MapProvider';
+import { LocalizationProvider } from './LocalizationProvider';
+import type { GeoMapProps } from './adapter';
 
-export interface GeoMapProps {
-    containerRef: RefObject<HTMLDivElement>;
-    children?: ReactNode;
-    center?: Point;
-    modes?: DrawingMode[],
-    minZoom?: number;
-    zoom?: number;
-    onZoomChange?: (zoom?: number) => void;
-    localization?: Localization;
-    addedPolygonDisplaySettings?: PolygonDisplaySettings;
-}
+export type { GeoMapProps };
 
-const GeoMap = ({
-    containerRef, children, center, minZoom, addedPolygonDisplaySettings, zoom, localization, onZoomChange, modes,
-}: GeoMapProps): JSX.Element => {
-    const provider = useProvider();
+const GeoMap = ({ localization, ...props }: GeoMapProps): ReactElement => {
+    const { Map: ProviderMap } = useProvider();
     const apiKey = useApiKey();
-    if (provider === GOOGLE) {
-        return (
-            <LocalizationProvider localization={localization}>
-                <GoogleMapProvider
-                    containerRef={containerRef}
-                    googleApiKey={apiKey}
-                    center={center}
-                    minZoom={minZoom}
-                    zoom={zoom}
-                    modes={modes}
-                    onZoomChange={onZoomChange}
-                    addedPolygonDisplaySettings={addedPolygonDisplaySettings}
-                >
-                    {children}
-                </GoogleMapProvider>
-            </LocalizationProvider>
-        );
-    }
 
-    if (provider === MAPBOX) {
-        return (
-            <MapboxProvider
-                containerRef={containerRef}
-                apiKey={apiKey}
-                center={center}
-            >
-                {children}
-            </MapboxProvider>
-        );
-    }
-
-    throw new Error(`Unknown provider: ${provider}`);
+    return (
+        <LocalizationProvider localization={localization}>
+            <ProviderMap {...props} apiKey={apiKey} />
+        </LocalizationProvider>
+    );
 };
 
 export default GeoMap;

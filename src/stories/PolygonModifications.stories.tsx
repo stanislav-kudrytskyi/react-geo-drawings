@@ -1,22 +1,22 @@
-import React from 'react';
-import { ComponentStory, ComponentMeta } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MapProvider } from '..';
+import { googleProvider } from '../google';
 import PolygonExample from './PolygonExample';
-import { GeoMap, MapProvider } from '../index';
+import { GOOGLE_MAPS_API_KEY } from './apiKeys';
 
-export default {
+const meta = {
     title: 'GeoDrawing/Polygon/Settings',
-    component: GeoMap,
     parameters: {
-        // More on Story layout: https://storybook.js.org/docs/react/configure/story-layout
         layout: 'fullscreen',
     },
-} as ComponentMeta<typeof GeoMap>;
+} satisfies Meta;
 
-const Template: ComponentStory<typeof GeoMap> = () => (
-    <MapProvider provider="google" apiKey="">
-        <PolygonExample />
-    </MapProvider>
-);
+export default meta;
 
-export const PolygonDemo = Template.bind({});
-PolygonDemo.args = {};
+export const PolygonDemo: StoryObj<typeof meta> = {
+    render: () => (
+        <MapProvider provider={googleProvider} apiKey={GOOGLE_MAPS_API_KEY}>
+            <PolygonExample />
+        </MapProvider>
+    ),
+};

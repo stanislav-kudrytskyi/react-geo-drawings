@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { usePolygonsData } from './PolygonBoard';
 import { DEFAULT } from './constants';
-import { Point } from '../index';
+import type { Point } from '../types';
 
 export interface PolygonResponse {
     points: Point[];

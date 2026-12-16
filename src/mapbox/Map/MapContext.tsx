@@ -1,17 +1,11 @@
+import type { ReactElement } from 'react';
 import {
-    createContext, ReactNode, RefObject, useContext, useEffect, useReducer,
+    createContext, useContext, useEffect, useReducer,
 } from 'react';
 import Map from './Map';
-import { Point } from '../../index';
 import useLoadMapboxGl from '../useLoadMapboxGl';
 import { MapboxGl, MapboxMap } from '../types';
-
-export interface MapProviderProps {
-    apiKey: string;
-    containerRef: RefObject<HTMLDivElement>;
-    children?: ReactNode;
-    center?: Point;
-}
+import type { AdapterMapProps } from '../../drawings/adapter';
 
 interface MapboxMapState {
     mapboxGl?: MapboxGl;
@@ -19,12 +13,12 @@ interface MapboxMapState {
 }
 
 type Action = {
-    type: 'setMap',
-    data: MapboxMap,
+    type: 'setMap';
+    data: MapboxMap;
 } | {
-    type: 'setMapboxGl',
-    data: MapboxGl,
-}
+    type: 'setMapboxGl';
+    data: MapboxGl;
+};
 
 const mapReducer = (state: MapboxMapState, action: Action): MapboxMapState => {
     const { type, data } = action;
@@ -44,11 +38,11 @@ const mapReducer = (state: MapboxMapState, action: Action): MapboxMapState => {
     }
 };
 
-const MapContext = createContext<MapboxMapState|undefined>(undefined);
+const MapContext = createContext<MapboxMapState | undefined>(undefined);
 
 const MapboxProvider = ({
     children, containerRef, apiKey, center,
-}: MapProviderProps): JSX.Element => {
+}: AdapterMapProps): ReactElement => {
     const [state, dispatch] = useReducer(mapReducer, { map: undefined, mapboxGl: undefined });
 
     const mapboxGl = useLoadMapboxGl(apiKey);
@@ -72,7 +66,7 @@ const MapboxProvider = ({
     );
 };
 
-export const useMapboxGl = (): MapboxGl|undefined => {
+export const useMapboxGl = (): MapboxGl | undefined => {
     const context = useContext(MapContext);
 
     if (context === undefined) {
@@ -82,7 +76,7 @@ export const useMapboxGl = (): MapboxGl|undefined => {
     return context.mapboxGl;
 };
 
-export const useMapboxMap = (): MapboxMap|undefined => {
+export const useMapboxMap = (): MapboxMap | undefined => {
     const context = useContext(MapContext);
 
     if (context === undefined) {

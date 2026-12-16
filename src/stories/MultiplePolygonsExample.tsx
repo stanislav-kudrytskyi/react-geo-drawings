@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { ReactElement, useEffect, useRef, useState } from 'react';
 import {
-    GeoMap, Point, Polygon, usePolygonsUpdates,
+    DrawingMode, GeoMap, Point, Polygon, Terms, usePolygonsUpdates,
 } from '..';
-import { DrawingMode } from '../drawings/constants';
-import { Terms } from '../drawings/LocalizationProvider';
 
 type PolygonConfig = {name: string, coords: Point[]};
 const initPolygons: PolygonConfig[] = [
@@ -27,7 +25,7 @@ const initPolygons: PolygonConfig[] = [
 
 const kyiv: Point = { lat: 50.4501, lng: 30.5234 };
 
-const MultiplePolygonExample = (): JSX.Element => {
+const MultiplePolygonExample = (): ReactElement => {
     const ref = useRef<HTMLDivElement>(null);
     const polygonCoordinates = usePolygonsUpdates();
     const [polygons, setPolygons] = useState<PolygonConfig[]>(initPolygons);

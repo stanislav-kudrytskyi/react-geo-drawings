@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import {
     createContext, ReactNode, useContext, useMemo,
 } from 'react';
@@ -22,7 +23,7 @@ interface LocalizationProviderProps {
     localization?: Localization;
 }
 
-export const LocalizationProvider = ({ children, localization }: LocalizationProviderProps): JSX.Element => {
+export const LocalizationProvider = ({ children, localization }: LocalizationProviderProps): ReactElement => {
     const value = useMemo(() => {
         if (!localization) {
             return defaults;

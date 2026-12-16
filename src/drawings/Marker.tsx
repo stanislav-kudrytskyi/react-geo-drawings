@@ -1,9 +1,7 @@
-import { useMemo } from 'react';
-import { v4 as uuidv4 } from 'uuid';
-import { GOOGLE, MAPBOX, useProvider } from './MapProvider';
-import GoogleMarker from '../google/Map/GoogleMarker';
-import { Point } from '../index';
-import MapboxMarker from '../mapbox/Map/MapboxMarker';
+import { ReactElement, useMemo } from 'react';
+import { useProvider } from './MapProvider';
+import uniqueId from './uniqueId';
+import type { Point } from '../types';
 
 export interface MarkerProps {
     coordinates: Point;
@@ -14,33 +12,22 @@ export interface MarkerProps {
 
 const Marker = ({
     coordinates, draggable, onChange, figureId,
-}: MarkerProps): JSX.Element|null => {
-    const provider = useProvider();
-    const markerId = useMemo(() => figureId || uuidv4(), []);
+}: MarkerProps): ReactElement | null => {
+    const { Marker: ProviderMarker } = useProvider();
+    const markerId = useMemo(() => figureId || uniqueId(), []);
 
-    if (provider === GOOGLE) {
-        return (
-            <GoogleMarker
-                key={markerId}
-                draggable={draggable}
-                coordinates={coordinates}
-                onChange={onChange}
-            />
-        );
+    if (!ProviderMarker) {
+        return null;
     }
 
-    if (provider === MAPBOX) {
-        return (
-            <MapboxMarker
-                key={markerId}
-                draggable={draggable}
-                coordinates={coordinates}
-                onChange={onChange}
-            />
-        );
-    }
-
-    return null;
+    return (
+        <ProviderMarker
+            key={markerId}
+            draggable={draggable}
+            coordinates={coordinates}
+            onChange={onChange}
+        />
+    );
 };
 
 export default Marker;

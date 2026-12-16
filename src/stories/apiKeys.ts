@@ -1,0 +1,6 @@
+// Put keys in .env.local (not committed), e.g.:
+//   STORYBOOK_GOOGLE_MAPS_API_KEY=...
+//   STORYBOOK_MAPBOX_ACCESS_TOKEN=...
+// Google Maps renders in development mode without a key; Mapbox requires a token.
+export const GOOGLE_MAPS_API_KEY: string = import.meta.env.STORYBOOK_GOOGLE_MAPS_API_KEY ?? '';
+export const MAPBOX_ACCESS_TOKEN: string = import.meta.env.STORYBOOK_MAPBOX_ACCESS_TOKEN ?? '';

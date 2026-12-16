@@ -1,12 +1,13 @@
+import type { ReactElement } from 'react';
 import { useCallback } from 'react';
 import MenuItem from './MenuItem';
 
 interface DeletePolygonProps {
     label: string;
-    onDelete: () => void,
+    onDelete: () => void;
     close: () => void;
 }
-const DeletePolygon = ({ onDelete, close, label }: DeletePolygonProps): JSX.Element => {
+const DeletePolygon = ({ onDelete, close, label }: DeletePolygonProps): ReactElement => {
     const removePolygon = useCallback(() => {
         onDelete();
         close();
